@@ -1,0 +1,13 @@
+[Unit]
+Description=Thali orders API
+After=network.target postgresql.service
+
+[Service]
+User=thali
+WorkingDirectory=/opt/thali/current
+EnvironmentFile=/etc/thali/config.env
+ExecStart=/opt/thali/current/bin/api
+Restart=on-failure
+
+[Install]
+WantedBy=multi-user.target
