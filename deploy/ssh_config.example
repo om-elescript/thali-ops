@@ -1,0 +1,4 @@
+Host thali
+  HostName 192.168.64.5
+  User deploy
+  IdentityFile ~/.ssh/id_ed25519
