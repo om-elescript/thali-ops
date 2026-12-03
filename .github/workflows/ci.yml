@@ -6,6 +6,15 @@ on:
   pull_request:
 
 jobs:
+  lint:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+      - name: Lint with Ruff
+        working-directory: ops-tools
+        run: uvx ruff check .
+
   test:
     runs-on: ubuntu-latest
     steps:
@@ -14,3 +23,11 @@ jobs:
       - name: Run ops-tools tests
         working-directory: ops-tools
         run: uv run python -m pytest -q
+
+  build:
+    needs: [lint, test]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build Docker image
+        run: docker build -t thali-api:${{ github.sha }} ./ops-tools
