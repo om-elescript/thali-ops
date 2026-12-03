@@ -1,0 +1,23 @@
+name: Deploy
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+
+permissions:
+  id-token: write
+  contents: read
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment: production
+    steps:
+      - uses: actions/checkout@v4
+      - name: Verify OIDC & masked secret
+        env:
+          DEPLOY_TOKEN: ${{ secrets.DEPLOY_WEBHOOK_TOKEN }}
+        run: |
+          echo "OIDC endpoint available: ${ACTIONS_ID_TOKEN_REQUEST_URL:+yes}"
+          echo "Secret value is masked: $DEPLOY_TOKEN"
