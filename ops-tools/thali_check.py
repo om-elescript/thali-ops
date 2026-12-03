@@ -1,4 +1,7 @@
-import argparse, json, sys
+import argparse
+import json
+import sys
+
 
 def check_service(name: str, healthy: bool) -> str:
     return "ok" if healthy else "FAIL timeout"

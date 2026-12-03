@@ -1,5 +1,6 @@
 from thali_check import check_service, main
 
+
 def test_service_ok():
     assert check_service("api", True) == "ok"
 
