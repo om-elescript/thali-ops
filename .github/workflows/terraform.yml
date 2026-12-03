@@ -1,0 +1,31 @@
+name: Terraform CI
+
+on:
+  pull_request:
+    paths: ["infra/**", ".github/workflows/terraform.yml"]
+  push:
+    branches: [main]
+    paths: ["infra/**", ".github/workflows/terraform.yml"]
+
+jobs:
+  plan-and-policy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: hashicorp/setup-terraform@v3
+
+      - name: Check formatting
+        run: terraform fmt -check -recursive infra/
+
+      - name: Validate staging stack
+        working-directory: infra/envs/staging
+        run: |
+          terraform init -backend=false
+          terraform validate
+
+      - name: Policy scan (Checkov)
+        uses: bridgecrewio/checkov-action@v12
+        with:
+          directory: infra/modules/network
+          framework: terraform
+          soft_fail: true
