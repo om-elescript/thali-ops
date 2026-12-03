@@ -1,0 +1,11 @@
+service: thali-api
+host: localhost
+port: 8080
+debug: false
+version: "1.10"
+env:
+  DB_HOST: localhost
+  DB_PORT: "5432"
+workers:
+  - orders
+  - kitchen
