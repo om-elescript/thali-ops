@@ -1,0 +1,40 @@
+name: Security Scan
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  schedule:
+    - cron: "0 2 * * *"
+
+jobs:
+  sast-sca-secrets:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+
+      - name: SAST (Python security rules)
+        run: uvx ruff check --select S ops-tools/
+
+      - name: SCA + IaC + Secrets scan (Trivy fs)
+        uses: aquasecurity/trivy-action@0.29.0
+        with:
+          scan-type: fs
+          scan-ref: .
+          scanners: vuln,misconfig,secret
+          severity: CRITICAL,HIGH
+          format: table
+
+  container-scan:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build image
+        run: docker build -t thali-api:scan ./ops-tools
+      - name: Scan container image (Trivy)
+        uses: aquasecurity/trivy-action@0.29.0
+        with:
+          image-ref: thali-api:scan
+          severity: CRITICAL,HIGH
+          format: table
